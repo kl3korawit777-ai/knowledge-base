@@ -20,6 +20,8 @@ export interface Stage {
   invalidate(ms?: number): void;
   readonly playing: boolean;
   setPlaying(on: boolean): void;
+  /** เรียกทันทีและทุกครั้งที่เริ่มหรือหยุดเล่น */
+  onPlaying(fn: (playing: boolean) => void): void;
 }
 
 interface Options {
@@ -48,6 +50,7 @@ export function createStage(host: HTMLElement, { radius = 2.6, tilt = 0, turn = 
   const color = (name: Paint) => new Color(getComputedStyle(host).getPropertyValue(`--${name}`).trim() || '#888');
   const painted: [MeshStandardMaterial, Paint][] = [];
   const themeFns: (() => void)[] = [];
+  const playFns: ((playing: boolean) => void)[] = [];
   const frameFns: Parameters<Stage['onFrame']>[0][] = [];
 
   let playing = !prefersStill();
@@ -132,8 +135,13 @@ export function createStage(host: HTMLElement, { radius = 2.6, tilt = 0, turn = 
     onTheme: (fn) => void themeFns.push(fn),
     invalidate,
     get playing() { return playing; },
+    onPlaying(fn) {
+      playFns.push(fn);
+      fn(playing);
+    },
     setPlaying(on) {
       playing = on;
+      for (const fn of playFns) fn(on);
       wake();
     },
   };

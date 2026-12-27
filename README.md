@@ -69,6 +69,14 @@ title: มวลติดสปริง
 ```
 ````
 
+**โมเดลแบบทีละระยะ** มีปุ่มเลือกระยะ แถบเลื่อน ป้ายชื่อ และคำอธิบายใต้ภาพ ดูตัวอย่างใน `src/three/scenes/mitosis.ts` ซึ่งเรียก `playSteps` จาก `src/three/stages.ts` ไฟล์ `.glb` ต้องมีวัตถุว่างชื่อ `stages` ที่มี custom property `marks` เป็น JSON ของเวลาแต่ละระยะ (วินาที) เช่น `{"g1": 0.5, "g2": 2.4}`
+
+โมเดลการแบ่งเซลล์สร้างจากสคริปต์ แก้แล้วส่งออกใหม่ด้วย Blender 5.3
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python blender/cell-division.py
+```
+
 ฉากหน้าแรกอยู่ใน `src/three/hero.ts` และรูปทรงของแต่ละกลุ่มวิชาอยู่ใน `src/three/shapes.ts`
 
 ## เปลี่ยนชื่อเว็บหรือเพิ่มวิชา

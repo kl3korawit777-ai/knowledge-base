@@ -223,6 +223,9 @@ main { padding-block: 2rem 7rem; }
 .prose li + li { margin-top: 0.4rem; }
 .prose li::marker { color: var(--accent); }
 .prose img { max-width: 100%; height: auto; border-radius: 0.75rem; }
+/* บรรทัดใต้รูปคือคำบรรยาย ตามด้วยเครดิตที่เป็นตัวเอียง */
+.prose p:has(> img) { color: var(--soft); font-size: 1rem; }
+.prose p:has(> img) em { display: block; font-size: 0.9rem; font-style: normal; }
 .prose blockquote { margin-inline: 0; padding: 1rem 1.4rem; background: var(--raised); border-radius: 0.75rem; }
 .prose table { display: block; overflow-x: auto; border-collapse: collapse; }
 .prose th, .prose td { border-bottom: 1px solid var(--line); padding: 0.65rem 1.5rem 0.65rem 0; text-align: left; vertical-align: top; }
@@ -255,7 +258,14 @@ main { padding-block: 2rem 7rem; }
 .three-controls:empty { display: none; }
 .three-controls label { flex: 1 1 11rem; display: grid; font-variant-numeric: tabular-nums; }
 .three-controls input { width: 100%; height: 1.75rem; accent-color: var(--accent); cursor: pointer; }
-.three-readout { font-variant-numeric: tabular-nums; }
+.three-readout { font-variant-numeric: tabular-nums; white-space: pre-line; }
+.three-readout strong { display: block; }
+.three-choices { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.three-choices button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.three-label { position: absolute; transform: translate(-50%, calc(-100% - 2rem)); padding: 0 0.6rem; border-radius: 999px; background: var(--bg); font-size: 0.95rem; white-space: nowrap; pointer-events: none; }
+.three-label::after { content: ''; position: absolute; left: 50%; top: 100%; height: 2rem; border-left: 1px solid var(--ink); }
+.three-label[data-below] { transform: translate(-50%, 2rem); }
+.three-label[data-below]::after { top: -2rem; }
 
 .quiz { border: 1px solid var(--line); border-radius: 1rem; padding: 1.5rem; transition: border-color 0.2s; }
 .quiz fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; display: grid; gap: 0.5rem; }
