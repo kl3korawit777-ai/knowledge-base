@@ -25,7 +25,7 @@ draft: false
 วัฏจักรเซลล์ ส่วนใหญ่ของวงคือ interphase (G1, S, G2)
 *ภาพ: OpenStax, Biology 2e, CC BY-NC-SA 4.0*
 
-เซลล์คนที่แบ่งตัวเร็วและใช้เวลารอบละ 24 ชั่วโมง ใช้เวลาใน G1 ราว 11 ชั่วโมง S 8 ชั่วโมง G2 4 ชั่วโมง และ M เพียง 1 ชั่วโมง ([BioNumbers 112260](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=112260)) interphase จึงกินเวลาราว 95% ของวัฏจักร ([BioNumbers 105964](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=105964))
+Interphase กินเวลามากกว่า 90% ของวัฏจักร เซลล์คนที่แบ่งทุกราว 24 ชั่วโมงใช้เวลาในระยะ M เพียงราว 1 ชั่วโมง ([BioNumbers 112260](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=112260), [105964](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=105964))
 
 ## ไมโทซิสทีละระยะ
 
@@ -33,13 +33,11 @@ draft: false
 
 | ระยะ | สิ่งที่เกิดขึ้น | คำจำ |
 |---|---|---|
-| Prophase | โครโมโซมขดเป็นแท่ง นิวคลีโอลัสหายไป เยื่อหุ้มนิวเคลียสเริ่มสลาย เริ่มสร้างสปินเดิล | ขด |
-| Prometaphase | เส้นใยสปินเดิลจับไคนีโทคอร์ที่เซนโทรเมียร์ | จับ |
+| Prophase | โครโมโซมขดเป็นแท่ง นิวคลีโอลัสหายไป เยื่อหุ้มนิวเคลียสสลาย เริ่มสร้างสปินเดิล | ขด |
+| Prometaphase (เสริม) | เส้นใยสปินเดิลจับไคนีโทคอร์ที่เซนโทรเมียร์ | จับ |
 | Metaphase | โครโมโซมขดแน่นที่สุดและเรียงแถวเดียวกลางเซลล์ | เรียง |
 | Anaphase | ซิสเตอร์โครมาทิดแยกไปคนละขั้ว จำนวนโครโมโซมเพิ่มเป็นสองเท่าชั่วคราว | แยก |
 | Telophase | โครโมโซมคลายตัว เยื่อหุ้มนิวเคลียสกลับมา | คืน |
-
-บางตำรารวม prometaphase ไว้ใน prophase จึงเหลือสี่ระยะ
 
 ```3d
 scene: mitosis
@@ -53,7 +51,7 @@ caption: สีน้ำเงินมาจากแม่ สีส้มม�
 
 ### Metaphase ใช้ตรวจโครโมโซม
 
-โครโมโซมขดแน่นที่สุดในระยะนี้จึงเห็นรูปร่างชัด นักวิทยาศาสตร์หยุดเซลล์ไว้ที่ metaphase ด้วย colchicine เพื่อทำคาริโอไทป์ ([OpenStax 13.2](https://openstax.org/books/biology-2e/pages/13-2-chromosomal-basis-of-inherited-disorders)) สารนี้จับกับทูบูลินทำให้สร้างไมโครทิวบูลไม่ได้ และใช้สร้างพืช polyploid ได้ด้วย ([Touchell และคณะ, 2020](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2020.00722/full))
+โครโมโซมขดแน่นที่สุดในระยะนี้จึงเห็นรูปร่างชัด นักวิทยาศาสตร์หยุดเซลล์ไว้ที่ metaphase ด้วย colchicine เพื่อทำคาริโอไทป์ ([OpenStax 13.2](https://openstax.org/books/biology-2e/pages/13-2-chromosomal-basis-of-inherited-disorders)) สารนี้ขัดขวางไมโครทิวบูล เซลล์จึงหยุดที่ metaphase และกลายเป็น polyploid ได้ ([Touchell และคณะ, 2020](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2020.00722/full))
 
 ### การแบ่งไซโทพลาซึม
 
@@ -66,10 +64,12 @@ Cytokinesis: เซลล์สัตว์คอดเข้า เซลล์
 
 ## ไมโอซิส
 
-ไมโอซิสจำลอง DNA หนึ่งครั้งแต่แบ่งสองครั้ง จึงได้สี่เซลล์ที่มีโครโมโซมชุดเดียว (n) ระหว่างการแบ่งสองครั้งไม่มีระยะ S ([OpenStax 11.1](https://openstax.org/books/biology-2e/pages/11-1-the-process-of-meiosis))
+ไมโอซิสจำลอง DNA หนึ่งครั้งแต่แบ่งสองครั้ง จึงได้สี่เซลล์ที่มีโครโมโซมชุดเดียว (n) และต่างกัน ไม่มีระยะ S ก่อนไมโอซิส II ([OpenStax 11.1](https://openstax.org/books/biology-2e/pages/11-1-the-process-of-meiosis))
 
-- **ไมโอซิส I แยกคู่เหมือน** (homologous chromosomes) ซิสเตอร์โครมาทิดยังติดกัน จำนวนชุดจึงลดจาก 2n เหลือ n
-- **ไมโอซิส II แยกซิสเตอร์โครมาทิด** เหมือนไมโทซิส
+- **Prophase I** คู่เหมือนเข้าคู่กัน เรียกว่า synapsis ได้ tetrad หรือ bivalent แล้วเกิด crossing over ระหว่าง nonsister chromatid เห็นจุดไขว้เป็น chiasma
+- **Metaphase I** เรียงเป็น*คู่* แต่ละคู่หันทิศแบบสุ่ม
+- **ไมโอซิส I แยกคู่เหมือน** (homologous chromosomes) ใน anaphase I ซิสเตอร์โครมาทิดยังติดกัน จำนวนชุดจึงลดจาก 2n เหลือ n
+- **ไมโอซิส II แยกซิสเตอร์โครมาทิด** ใน anaphase II เหมือนไมโทซิส
 
 ```3d
 scene: meiosis
@@ -81,6 +81,7 @@ caption: ดูปลายแขนที่สลับสีหลัง cros
 
 1. **Crossing over** ใน prophase I โครมาทิดของคู่เหมือนที่ไม่ใช่ซิสเตอร์กัน (nonsister chromatids) แลกชิ้นส่วนกัน
 2. **Independent assortment** ใน metaphase I แต่ละคู่หันไปขั้วใดก็ได้โดยไม่ขึ้นต่อกัน เซลล์สืบพันธุ์จึงต่างกันได้ $2^n$ แบบ คนมี $n=23$ ได้ $2^{23}\approx 8.4$ ล้านแบบ ยังไม่นับผลของ crossing over
+3. **การปฏิสนธิแบบสุ่ม** เสริมความแปรผันอีกชั้น ([Wikipedia: Genetic variation](https://en.wikipedia.org/wiki/Genetic_variation))
 
 ![โครมาทิดสีน้ำเงินและสีแดงไขว้กันแล้วแลกปลายแขน](./crossing-over.jpg)
 Crossing over ระหว่าง nonsister chromatid ได้โครมาทิดแบบใหม่
@@ -88,7 +89,7 @@ Crossing over ระหว่าง nonsister chromatid ได้โครมา
 
 ### ระยะย่อยของ prophase I
 
-ส่วนนี้เป็นเนื้อหาเสริม ลำดับคือ leptotene (เริ่มขด) → zygotene (เข้าคู่) → pachytene (crossing over) → diplotene (เห็น chiasma ชัด) → diakinesis (ขดหนาที่สุด เยื่อหุ้มนิวเคลียสหายไป) ([Digital Histology](https://digitalhistology.org/cells/cell-division/meiosis/meiosis-3/))
+ส่วนนี้เป็นเนื้อหาเสริม ลำดับคือ leptotene → zygotene (synapsis) → pachytene (crossing over) → diplotene (เห็น chiasma) → diakinesis ([Digital Histology](https://digitalhistology.org/cells/cell-division/meiosis/meiosis-3/))
 
 ## เทียบสองแบบ
 
@@ -98,8 +99,8 @@ Crossing over ระหว่าง nonsister chromatid ได้โครมา
 | แบ่งนิวเคลียส | 1 ครั้ง | 2 ครั้ง |
 | เซลล์ที่ได้ | 2 เซลล์ จำนวนชุดเท่าเดิม | 4 เซลล์ จำนวนชุดลดครึ่ง |
 | พันธุกรรม | เหมือนเซลล์เดิม | ต่างกัน |
-| เข้าคู่และ crossing over | ไม่มี | มีใน prophase I |
-| เกิดที่ | เซลล์ร่างกาย และเซลล์ n บางชนิด | สัตว์: เซลล์ตั้งต้นในอวัยวะสืบพันธุ์ พืช: เซลล์ที่สร้างสปอร์ |
+| Synapsis และ crossing over | ไม่มี | มีใน prophase I |
+| เกิดที่ | เซลล์ร่างกาย เซลล์ n ก็แบ่งได้ | เซลล์สืบพันธุ์ตั้งต้น ในพืชได้สปอร์ |
 
 แถวสุดท้ายมาจาก [OpenStax 11.1](https://openstax.org/books/biology-2e/pages/11-1-the-process-of-meiosis) และ [11.2](https://openstax.org/books/biology-2e/pages/11-2-sexual-reproduction)
 
@@ -120,13 +121,13 @@ Crossing over ระหว่าง nonsister chromatid ได้โครมา
 
 ตารางนี้คิดต่อหนึ่งเซลล์ของคน ($2n=46$)
 
-| ระยะ | โครโมโซม | โมเลกุล DNA | ปริมาณ DNA |
+| ระยะ | โครโมโซม | โครมาทิด/โมเลกุล DNA | ปริมาณ DNA |
 |---|---|---|---|
 | G1 | 46 | 46 | 2C |
 | G2, prophase, metaphase | 46 | 92 | 4C |
 | Anaphase | **92** | 92 | 4C |
 | เซลล์ลูกจากไมโทซิส | 46 | 46 | 2C |
-| Prophase I, metaphase I | 46 (23 คู่) | 92 | 4C |
+| Prophase I, metaphase I | 46 (23 tetrad) | 92 | 4C |
 | Anaphase I | **46** | 92 | 4C |
 | จบไมโอซิส I, prophase II, metaphase II | **23** | 46 | 2C |
 | Anaphase II | 46 | 46 | 2C |
@@ -134,11 +135,21 @@ Crossing over ระหว่าง nonsister chromatid ได้โครมา
 
 ซิสเตอร์โครมาทิดที่แยกจากกันแล้วนับเป็นโครโมโซมเต็มแท่ง จำนวนโครโมโซมจึงเพิ่มใน anaphase แต่ไม่เพิ่มใน anaphase I เพราะซิสเตอร์ยังติดกัน
 
+บางตำราไม่เรียกแท่งที่แยกแล้วว่าโครมาทิด ในแถว anaphase และ anaphase II ให้อ่านช่องกลางเป็นจำนวนโมเลกุล DNA
+
+จำนวนชุดโครโมโซม (ploidy) ลดเมื่อจบไมโอซิส I ส่วน DNA เหลือ 1C เมื่อจบไมโอซิส II
+
+**สูตรทั่วไป**
+
+- G2 มีโครมาทิด $2\times(2n)$
+- จำนวน tetrad เท่ากับ $n$
+- Anaphase ของไมโทซิสมีโครโมโซม $2\times(2n)$
+
 ลองใช้กับเซลล์ที่มี $2n=8$
 
 - Metaphase มี 8 โครโมโซม 16 โครมาทิด
 - Anaphase มี 16 โครโมโซม
-- Metaphase I มี 4 คู่
+- Metaphase I มี 4 tetrad
 - จบไมโอซิส I แต่ละเซลล์มี 4 โครโมโซม 8 โครมาทิด
 - เซลล์สืบพันธุ์ต่างกันได้ $2^4=16$ แบบ ไม่คิด crossing over
 
@@ -167,8 +178,6 @@ $$
 $$
 \frac{20}{200}\times24=2.4\ \text{ชั่วโมง}
 $$
-
-วิธีนี้ใช้ได้เมื่อเซลล์แต่ละเซลล์แบ่งไม่พร้อมกัน
 
 **ตัวอย่าง 3** เซลล์สืบพันธุ์มี DNA 3 pg ดังนั้น 1C = 3 pg เซลล์ในระยะ G2 มี 4C จึงมี $4\times3=12$ pg
 
