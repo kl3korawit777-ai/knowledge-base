@@ -1,6 +1,6 @@
 /** ชื่อเว็บและหมวดวิชา: แก้ที่ไฟล์นี้ไฟล์เดียว */
 export const site = {
-  name: 'คลังเรียน',
+  name: 'Knowledge Base',
   description: 'บทเรียน เอกสาร วิดีโอ และแบบฝึกหัด สำหรับ ม.ปลายและมหาวิทยาลัย',
 };
 
@@ -14,10 +14,11 @@ export const kinds = {
   video: 'มีวิดีโอ',
   pdf: 'มีเอกสาร PDF',
   quiz: 'มีแบบฝึกหัด',
+  '3d': 'มีภาพ 3D',
 } as const;
 export type Kind = keyof typeof kinds;
 
-/** color ต้องเป็นหนึ่งใน pink, yellow, green, blue (กำหนดค่าสีใน global.css) */
+/** color ต้องเป็นหนึ่งใน pink, yellow, green, blue (กำหนดค่าสีใน global.css และรูปทรงของฉากหน้าแรกใน src/three/hero.ts) */
 export const groups = [
   {
     name: 'วิทย์-คณิต',

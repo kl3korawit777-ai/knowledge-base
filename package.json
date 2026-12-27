@@ -1,5 +1,5 @@
 {
-  "name": "khlang-rian",
+  "name": "knowledge-base",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -12,12 +12,13 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.2.0",
-    "@fontsource/bai-jamjuree": "^6.0.0",
-    "@fontsource/sarabun": "^6.0.0",
+    "@fontsource-variable/anuphan": "^6.0.0",
+    "@fontsource/ibm-plex-sans-thai-looped": "^6.0.0",
     "astro": "^6.4.8",
     "katex": "^0.16.47",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
+    "three": "^0.188.0",
     "unist-util-visit": "^5.2.0",
     "yaml": "^2.9.1"
   },
@@ -25,6 +26,7 @@
     "@astrojs/check": "^0.9.12",
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
     "remark-parse": "^11.0.0",
     "typescript": "^6.0.3",
     "unified": "^11.0.5",

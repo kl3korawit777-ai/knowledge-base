@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import LessonList from '../components/LessonList.astro';
-import { groups, levels } from '../config';
+import { groups, levels, site } from '../config';
 import { getLessons } from '../lib/lessons';
 import { link } from '../lib/link';
 
@@ -10,31 +10,40 @@ const count = (id: string) => lessons.filter((l) => l.subject.id === id).length;
 const recent = [...lessons].sort((a, b) => b.updated.getTime() - a.updated.getTime()).slice(0, 5);
 ---
 <Base>
-  <section class="hero">
-    <h1>วันนี้จะทบทวนเรื่องอะไร</h1>
-    <form class="search" action={link('/browse/')} role="search">
-      <input type="search" name="q" aria-label="ค้นหาบทเรียน" placeholder="เช่น อนุพันธ์ เอนไซม์ if clause" />
-      <button class="solid">ค้นหา</button>
-    </form>
-    <p class="levels">
-      {Object.entries(levels).map(([id, name]) => <a href={link(`/browse/?level=${id}`)}>ดูบทเรียนระดับ {name}</a>)}
-    </p>
-  </section>
-
-  <div>
-    {groups.map((group, i) => (
-      <section class="folder" data-paper={group.color} style={`--i:${i}`}>
-        <h2>{group.name}</h2>
-        <ul>
-          {Object.entries(group.subjects).map(([id, name]) => (
-            <li>
-              <a href={link(`/subjects/${id}/`)}>{name}</a>
-              <span>{count(id) ? `${count(id)} บทเรียน` : 'ยังไม่มีบทเรียน'}</span>
-            </li>
-          ))}
-        </ul>
+  <div class="home">
+    <div class="scene">
+      <div class="scene-canvas" aria-hidden="true"></div>
+      <button class="scene-play" type="button" hidden>หยุดภาพ</button>
+    </div>
+    <div class="story">
+      <section class="hero" data-shape="book">
+        <h1>{site.name}</h1>
+        <p class="lead">{site.description}</p>
+        <form class="search" action={link('/browse/')} role="search">
+          <input type="search" name="q" autocomplete="off" aria-label="ค้นหาบทเรียน" placeholder="ค้นหา เช่น อนุพันธ์ เอนไซม์" />
+          <button class="solid">ค้นหา</button>
+          <ul class="suggest" aria-label="บทเรียนที่ตรงกับคำค้น" hidden></ul>
+        </form>
+        <p class="levels">
+          {Object.entries(levels).map(([id, name]) => <a href={link(`/browse/?level=${id}`)}>บทเรียนระดับ {name}</a>)}
+        </p>
       </section>
-    ))}
+      {groups.map((group) => (
+        <section class="group" data-tone={group.color} data-shape={group.color}>
+          <h2>{group.name}</h2>
+          <ul>
+            {Object.entries(group.subjects).map(([id, name]) => (
+              <li>
+                <a href={link(`/subjects/${id}/`)}>
+                  {name}
+                  <span>{count(id) ? `${count(id)} บทเรียน` : 'ยังไม่มีบทเรียน'}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   </div>
 
   <section class="recent">
@@ -43,3 +52,74 @@ const recent = [...lessons].sort((a, b) => b.updated.getTime() - a.updated.getTi
     <p><a href={link('/browse/')}>ดูบทเรียนทั้งหมด</a></p>
   </section>
 </Base>
+<script>
+  import { link } from '../lib/link';
+  import { search, type SearchDoc } from '../lib/search';
+  import type { Shape } from '../three/hero';
+
+  const host = document.querySelector<HTMLElement>('.scene-canvas')!;
+  const sections = document.querySelectorAll<HTMLElement>('[data-shape]');
+
+  async function start() {
+    try {
+      const [{ createHero }, { playButton }] = await Promise.all([import('../three/hero'), import('../three/embed')]);
+      const hero = await createHero(host);
+      playButton(hero.stage, document.querySelector<HTMLButtonElement>('.scene-play')!);
+      const show = (section: Element) => hero.show((section as HTMLElement).dataset.shape as Shape);
+      const middle = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.isIntersecting && show(e.target)),
+        { rootMargin: '-55% 0px -44% 0px' },
+      );
+      for (const section of sections) {
+        middle.observe(section);
+        section.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && show(section));
+        section.addEventListener('focusin', () => show(section));
+      }
+      host.dataset.ready = '';
+    } catch (error) {
+      console.error(error);
+      host.replaceChildren();
+    }
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1500 });
+  else setTimeout(start, 200);
+
+  const form = document.querySelector<HTMLFormElement>('.search')!;
+  const input = form.querySelector('input')!;
+  const list = form.querySelector<HTMLElement>('.suggest')!;
+  let docs: Promise<SearchDoc[]> | undefined;
+  async function suggest() {
+    const query = input.value.trim();
+    if (!query) return void (list.hidden = true);
+    docs ??= fetch(link('/search.json')).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+    const all = await docs.catch(() => (docs = undefined));
+    if (!all || query !== input.value.trim()) return;
+    const hits = search(all, query).slice(0, 5);
+    list.replaceChildren(
+      ...hits.map(({ id }) => {
+        const doc = all.find((d) => d.id === id)!;
+        const a = Object.assign(document.createElement('a'), { href: link(`/lessons/${id}/`), textContent: doc.title });
+        const li = document.createElement('li');
+        li.append(a);
+        return li;
+      }),
+    );
+    list.hidden = !hits.length;
+  }
+  input.addEventListener('input', suggest);
+  input.addEventListener('focus', suggest);
+  form.addEventListener('focusout', (e) => {
+    if (!form.contains(e.relatedTarget as Node | null)) list.hidden = true;
+  });
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      input.focus();
+      list.hidden = true;
+    }
+    if (list.hidden || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    e.preventDefault();
+    const stops = [input, ...list.querySelectorAll('a')];
+    const at = stops.indexOf(document.activeElement as HTMLInputElement);
+    stops[(at + (e.key === 'ArrowDown' ? 1 : stops.length - 1)) % stops.length]!.focus();
+  });
+</script>

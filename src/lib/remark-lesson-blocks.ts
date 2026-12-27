@@ -88,6 +88,29 @@ const pdfHtml = (url: string, title: string) => {
   );
 };
 
+/** บล็อก 3d: scene คือชื่อไฟล์ใน src/three/scenes/ ส่วน model คือไฟล์ .glb ใน public/files/ */
+function sceneHtml(source: string, { publicDir, scenesDir, base }: { publicDir: string; scenesDir: string; base: string }) {
+  const { scene, model, title, caption } = (parse(source) ?? {}) as Record<string, unknown>;
+  if (typeof title !== 'string' || !title.trim()) throw new Error('บล็อก 3d ต้องมี title เพื่ออธิบายภาพ');
+  if (!scene === !model) throw new Error('บล็อก 3d ต้องมี scene หรือ model อย่างใดอย่างหนึ่ง');
+  let source3d: string;
+  if (scene) {
+    if (!/^[\w-]+$/.test(String(scene)) || !existsSync(join(scenesDir, `${scene}.ts`)))
+      throw new Error(`ไม่พบฉาก src/three/scenes/${scene}.ts`);
+    source3d = `data-scene="${scene}"`;
+  } else {
+    if (!/^\/files\/.+\.glb$/i.test(String(model))) throw new Error('model ต้องเป็นไฟล์ .glb เช่น /files/heart.glb');
+    if (!existsSync(join(publicDir, decodeURIComponent(String(model))))) throw new Error(`ไม่พบไฟล์ public${model}`);
+    source3d = `data-model="${escapeHtml(base + model)}"`;
+  }
+  const name = escapeHtml(title);
+  return (
+    `<figure class="three" ${source3d}><div class="three-stage" tabindex="0" role="img" aria-label="${name} ใช้ปุ่มลูกศรเพื่อหมุนภาพ">` +
+    `<p class="three-note">ภาพ 3D ต้องเปิด JavaScript</p></div><div class="three-controls"></div>` +
+    `<figcaption><strong>${name}</strong>${caption ? ` ${inline(String(caption))}` : ''}</figcaption></figure>`
+  );
+}
+
 function textOf(node: unknown): string {
   const n = node as { type?: string; value?: string; children?: unknown[] };
   if (n.type === 'html') return '';
@@ -110,28 +133,32 @@ function loneLink(node: Paragraph): { url: string; title: string } | null {
 }
 
 /**
- * แปลงลิงก์ YouTube, ลิงก์ PDF และบล็อก ```quiz ในบทเรียน
+ * แปลงลิงก์ YouTube, ลิงก์ PDF และบล็อก ```quiz กับ ```3d ในบทเรียน
  * พร้อมส่งชนิดเนื้อหา (kinds) และข้อความล้วน (searchText) ให้หน้าเว็บใช้ต่อ
  */
-export function remarkLessonBlocks({ publicDir = join(process.cwd(), 'public'), base = '' } = {}) {
+export function remarkLessonBlocks({ publicDir = join(process.cwd(), 'public'), scenesDir = join(process.cwd(), 'src/three/scenes'), base = '' } = {}) {
   return (tree: Root, file: VFile) => {
     const kinds = new Set<Kind>();
     let quizzes = 0;
     const html = (value: string): Html => ({ type: 'html', value });
     const searchText = textOf({
       ...tree,
-      children: tree.children.filter((n) => !(n.type === 'code' && n.lang === 'quiz')),
+      children: tree.children.filter((n) => !(n.type === 'code' && (n.lang === 'quiz' || n.lang === '3d'))),
     }).replace(/\s+/g, ' ').trim();
 
     visit(tree, (node, index, parent) => {
       if (!parent || index === undefined) return;
-      if (node.type === 'code' && node.lang === 'quiz') {
+      if (node.type === 'code' && (node.lang === 'quiz' || node.lang === '3d')) {
         try {
-          parent.children[index] = html(quizHtml(parseQuiz(node.value), `quiz-${++quizzes}`));
+          parent.children[index] = html(
+            node.lang === '3d'
+              ? sceneHtml(node.value, { publicDir, scenesDir, base })
+              : quizHtml(parseQuiz(node.value), `quiz-${++quizzes}`),
+          );
         } catch (error) {
           throw new Error(`${file.path ?? 'บทเรียน'} บรรทัด ${node.position?.start.line}: ${(error as Error).message}`);
         }
-        kinds.add('quiz');
+        kinds.add(node.lang as 'quiz' | '3d');
         return SKIP;
       }
       if ((node.type === 'link' || node.type === 'image' || node.type === 'definition') && /^\/(?!\/)/.test(node.url))

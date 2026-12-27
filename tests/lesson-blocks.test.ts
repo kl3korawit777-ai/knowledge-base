@@ -54,6 +54,26 @@ describe('PDF', () => {
     expect(() => run('[ชีต](/files/none.pdf)')).toThrow(/ทดสอบ\.md.*none\.pdf/));
 });
 
+describe('ภาพ 3D', () => {
+  const block = (body: string) => '```3d\n' + body + '\n```';
+  writeFileSync(join(publicDir, 'files', 'a.glb'), '');
+  it('ใช้ฉากที่มีอยู่', () => {
+    const out = run(block('scene: spring\ntitle: สปริง'));
+    expect(out.html).toContain('data-scene="spring"');
+    expect(out.kinds).toEqual(['3d']);
+    expect(out.searchText).toBe('');
+  });
+  it('เติม base ให้ไฟล์โมเดล', () =>
+    expect(run(block('model: /files/a.glb\ntitle: โมเดล'), '/web').html).toContain('data-model="/web/files/a.glb"'));
+  it.each([
+    ['scene: nope\ntitle: ก', /ไม่พบฉาก/],
+    ['scene: ../stage\ntitle: ก', /ไม่พบฉาก/],
+    ['model: /files/none.glb\ntitle: ก', /none\.glb/],
+    ['scene: spring', /title/],
+    ['title: ก', /scene หรือ model/],
+  ])('หยุดเมื่อบล็อกผิด %#', (body, message) => expect(() => run(block(body))).toThrow(message));
+});
+
 describe('ควิซ', () => {
   const quiz = (body: string) => '```quiz\n' + body + '\n```';
   it('แปลงและไม่ใส่คำถามในผลค้นหา', () => {

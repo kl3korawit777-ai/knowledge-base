@@ -5,7 +5,7 @@ import rehypeKatex from 'rehype-katex';
 import { remarkLessonBlocks } from './src/lib/remark-lesson-blocks';
 
 /** โฟลเดอร์ที่เว็บตั้งอยู่ ถ้าย้ายไปโดเมนของตัวเองให้เปลี่ยนเป็น '' */
-const base = '/khlang-rian';
+const base = '/knowledge-base';
 
 export default defineConfig({
   site: 'https://kl3korawit777-ai.github.io',

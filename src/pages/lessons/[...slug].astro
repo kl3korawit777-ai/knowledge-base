@@ -19,7 +19,8 @@ const { Content, headings } = await render(lesson.entry);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 <Base title={lesson.title} description={lesson.summary}>
-  <div class:list={['lesson', { 'no-toc': toc.length < 2 }]}>
+  <div class="progress" aria-hidden="true"></div>
+  <div class:list={['lesson', { 'no-toc': toc.length < 2 }]} data-tone={lesson.subject.color}>
     {toc.length >= 2 && (
       <nav class="toc" aria-label="สารบัญ">
         <details open>
@@ -28,9 +29,9 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         </details>
       </nav>
     )}
-    <div data-paper={lesson.subject.color}>
-      <a class="sheet-tab" href={link(`/subjects/${lesson.subject.id}/`)}>{lesson.subject.name}</a>
-      <article class="sheet">
+    <div>
+      <a class="crumb dot" href={link(`/subjects/${lesson.subject.id}/`)}>{lesson.subject.name}</a>
+      <article>
         <header>
           <h1>{lesson.title}</h1>
           <p class="lead">{lesson.summary}</p>
@@ -53,6 +54,29 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 </Base>
 <script>
   if (matchMedia('(max-width: 60rem)').matches) document.querySelector('.toc details')?.removeAttribute('open');
+
+  const tocLinks = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+  const headingSpy = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      for (const [id, a] of tocLinks) a.toggleAttribute('aria-current', id === target.id);
+    }
+  }, { rootMargin: '0px 0px -70% 0px' });
+  for (const id of tocLinks.keys()) {
+    const heading = document.getElementById(id);
+    if (heading) headingSpy.observe(heading);
+  }
+
+  const figures = document.querySelectorAll<HTMLElement>('.three');
+  for (const f of figures) f.querySelector('.three-note')!.textContent = 'กำลังโหลดภาพ 3D';
+  const sceneSpy = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      sceneSpy.unobserve(target);
+      import('../../three/embed').then((m) => m.mountLesson(target as HTMLElement));
+    }
+  }, { rootMargin: '400px' });
+  figures.forEach((f) => sceneSpy.observe(f));
 
   for (const play of document.querySelectorAll<HTMLAnchorElement>('.video-play'))
     play.addEventListener('click', (e) => {

@@ -16,7 +16,7 @@ const sections = (Object.keys(levels) as Level[])
   .filter((s) => s.lessons.length);
 ---
 <Base title={subject.name} description={`บทเรียนวิชา${subject.name}`}>
-  <header class="subject-head" data-paper={subject.color}>
+  <header class="subject-head" data-tone={subject.color}>
     <h1>{subject.name}</h1>
     <p>{subject.group}</p>
   </header>
