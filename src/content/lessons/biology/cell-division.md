@@ -3,7 +3,7 @@ title: "การแบ่งเซลล์: ไมโทซิสและไ�
 summary: ดูว่าอะไรแยกจากกันในแต่ละระยะของไมโทซิสและไมโอซิส แล้วนับโครโมโซม โครมาทิด และ DNA ให้ถูก
 level: highschool
 subject: biology
-order: 1
+order: 2
 tags: [การแบ่งเซลล์, ไมโทซิส, ไมโอซิส, วัฏจักรเซลล์, โครโมโซม, mitosis, meiosis]
 updated: 2026-12-27
 draft: false

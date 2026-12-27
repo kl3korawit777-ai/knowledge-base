@@ -1,6 +1,6 @@
 import {
   AmbientLight, Color, DirectionalLight, Group, MathUtils, MeshStandardMaterial,
-  PerspectiveCamera, Scene, WebGLRenderer,
+  PerspectiveCamera, Raycaster, Scene, Vector2, WebGLRenderer,
 } from 'three';
 
 export type Tone = 'blue' | 'pink' | 'green' | 'yellow';
@@ -16,6 +16,8 @@ export interface Stage {
   /** เรียกทุกเฟรม: time หยุดเดินเมื่อกดหยุด ส่วน dt เดินเสมอ */
   onFrame(fn: (time: number, dt: number, playing: boolean) => void): void;
   onTheme(fn: () => void): void;
+  /** แตะหรือคลิกที่ภาพโดยไม่ลาก */
+  onTap(fn: (ray: Raycaster) => void): void;
   /** วาดต่ออีกสักครู่ ใช้เมื่อมีอะไรเปลี่ยนระหว่างที่หยุดอยู่ */
   invalidate(ms?: number): void;
   readonly playing: boolean;
@@ -50,6 +52,7 @@ export function createStage(host: HTMLElement, { radius = 2.6, tilt = 0, turn = 
   const color = (name: Paint) => new Color(getComputedStyle(host).getPropertyValue(`--${name}`).trim() || '#888');
   const painted: [MeshStandardMaterial, Paint][] = [];
   const themeFns: (() => void)[] = [];
+  const tapFns: ((ray: Raycaster) => void)[] = [];
   const playFns: ((playing: boolean) => void)[] = [];
   const frameFns: Parameters<Stage['onFrame']>[0][] = [];
 
@@ -107,12 +110,23 @@ export function createStage(host: HTMLElement, { radius = 2.6, tilt = 0, turn = 
     drag.x = MathUtils.clamp(drag.x + dy, -1.3, 1.3);
     invalidate();
   };
+  let moved = 0;
   canvas.addEventListener('pointerdown', (e) => {
+    moved = 0;
     canvas.setPointerCapture(e.pointerId);
     host.dataset.dragging = '';
   });
   canvas.addEventListener('pointermove', (e) => {
+    moved += Math.abs(e.movementX) + Math.abs(e.movementY);
     if (canvas.hasPointerCapture(e.pointerId)) turnBy(e.movementX * 0.008, e.movementY * 0.006);
+  });
+  canvas.addEventListener('click', (e) => {
+    if (moved > 6 || !tapFns.length) return;
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    const ray = new Raycaster();
+    ray.setFromCamera(new Vector2(((e.clientX - left) / width) * 2 - 1, 1 - ((e.clientY - top) / height) * 2), camera);
+    for (const fn of tapFns) fn(ray);
+    invalidate();
   });
   canvas.addEventListener('lostpointercapture', () => delete host.dataset.dragging);
   host.addEventListener('keydown', (e) => {
@@ -132,6 +146,7 @@ export function createStage(host: HTMLElement, { radius = 2.6, tilt = 0, turn = 
       return m;
     },
     onFrame: (fn) => void frameFns.push(fn),
+    onTap: (fn) => void tapFns.push(fn),
     onTheme: (fn) => void themeFns.push(fn),
     invalidate,
     get playing() { return playing; },

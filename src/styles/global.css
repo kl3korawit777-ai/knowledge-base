@@ -260,6 +260,11 @@ main { padding-block: 2rem 7rem; }
 .three-controls input { width: 100%; height: 1.75rem; accent-color: var(--accent); cursor: pointer; }
 .three-readout { font-variant-numeric: tabular-nums; white-space: pre-line; }
 .three-readout strong { display: block; }
+/* รูปพื้นใสมีตัวอักษรสีดำ ต้องอ่านออกในโหมดมืด */
+.prose p > img { background: #fff; }
+/* ภาพที่มีปุ่มเลือก: คำอธิบายอยู่ติดใต้ภาพ และจองที่ไว้ไม่ให้ปุ่มขยับ */
+.three:has(.three-choices) .three-stage { order: -2; }
+.three:has(.three-choices) .three-readout { order: -1; min-height: 6.4rem; }
 .three-choices { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .three-choices button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .three-label { position: absolute; transform: translate(-50%, calc(-100% - 2rem)); padding: 0 0.6rem; border-radius: 999px; background: var(--bg); font-size: 0.95rem; white-space: nowrap; pointer-events: none; }
@@ -298,6 +303,7 @@ main { padding-block: 2rem 7rem; }
   .filters .selects { grid-template-columns: 1fr; gap: 0.6rem; }
   .quiz { padding: 1.1rem; }
   .three-stage { aspect-ratio: 1; }
+  .three:has(.three-choices) .three-readout { min-height: 9.6rem; }
 }
 /* เบราว์เซอร์มือถือส่วนใหญ่แสดง PDF ในหน้าไม่ได้ จึงเหลือปุ่มเปิดและดาวน์โหลด */
 @media (max-width: 46rem), (pointer: coarse) { .pdf iframe { display: none; } }
