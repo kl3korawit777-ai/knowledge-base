@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import LessonList from '../components/LessonList.astro';
-import { groups, levels, site } from '../config';
+import SiteLinks from '../components/SiteLinks.astro';
+import { groups, levels, site, sites } from '../config';
 import { getLessons } from '../lib/lessons';
 import { link } from '../lib/link';
 
@@ -22,7 +23,7 @@ const recent = [...lessons].sort((a, b) => b.updated.getTime() - a.updated.getTi
         <form class="search" action={link('/browse/')} role="search">
           <input type="search" name="q" autocomplete="off" aria-label="ค้นหาบทเรียน" placeholder="ค้นหา เช่น อนุพันธ์ เอนไซม์" />
           <button class="solid">ค้นหา</button>
-          <ul class="suggest" aria-label="บทเรียนที่ตรงกับคำค้น" hidden></ul>
+          <ul class="suggest" aria-label="ผลที่ตรงกับคำค้น" hidden></ul>
         </form>
         <p class="levels">
           {Object.entries(levels).map(([id, name]) => <a href={link(`/browse/?level=${id}`)}>บทเรียนระดับ {name}</a>)}
@@ -51,10 +52,17 @@ const recent = [...lessons].sort((a, b) => b.updated.getTime() - a.updated.getTi
     <LessonList lessons={recent} />
     <p><a href={link('/browse/')}>ดูบทเรียนทั้งหมด</a></p>
   </section>
+
+  <section class="more-sites">
+    <h2>อ่านต่อในเว็บอื่นของเรา</h2>
+    <SiteLinks sites={sites} />
+  </section>
 </Base>
 <script>
+  import { sites } from '../config';
   import { link } from '../lib/link';
   import { search, type SearchDoc } from '../lib/search';
+  import { loadSites } from '../lib/sites';
   import type { Shape } from '../three/hero';
 
   const host = document.querySelector<HTMLElement>('.scene-canvas')!;
@@ -92,19 +100,24 @@ const recent = [...lessons].sort((a, b) => b.updated.getTime() - a.updated.getTi
     const query = input.value.trim();
     if (!query) return void (list.hidden = true);
     docs ??= fetch(link('/search.json')).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
-    const all = await docs.catch(() => (docs = undefined));
-    if (!all || query !== input.value.trim()) return;
-    const hits = search(all, query).slice(0, 5);
+    const [lessons, others] = await Promise.all([docs.catch(() => ((docs = undefined), [])), loadSites()]);
+    if (query !== input.value.trim() || !form.contains(document.activeElement)) return;
+    const pick = <T extends SearchDoc>(from: T[], max: number) =>
+      search(from, query).slice(0, max).map(({ id }) => from.find((d) => d.id === id)!);
+    const items = [
+      ...pick(lessons, 4).map((d) => ({ title: d.title, href: link(`/lessons/${d.id}/`), from: 'บทเรียน' })),
+      ...pick(others.docs, 4).map((d) => ({ title: d.title, href: d.url, from: sites.find((s) => s.id === d.site)!.name })),
+    ];
     list.replaceChildren(
-      ...hits.map(({ id }) => {
-        const doc = all.find((d) => d.id === id)!;
-        const a = Object.assign(document.createElement('a'), { href: link(`/lessons/${id}/`), textContent: doc.title });
+      ...items.map(({ title, href, from }) => {
+        const a = Object.assign(document.createElement('a'), { href, textContent: title });
+        a.append(Object.assign(document.createElement('span'), { textContent: from }));
         const li = document.createElement('li');
         li.append(a);
         return li;
       }),
     );
-    list.hidden = !hits.length;
+    list.hidden = !items.length;
   }
   input.addEventListener('input', suggest);
   input.addEventListener('focus', suggest);

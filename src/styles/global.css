@@ -124,6 +124,8 @@ main { padding-block: 2rem 7rem; }
   box-shadow: 0 1.5rem 3rem -1rem rgb(20 30 60 / 0.25);
 }
 .suggest a { display: block; padding: 0.55rem 0.9rem; border-radius: 0.8rem; color: var(--ink); text-decoration: none; }
+.suggest a { display: flex; justify-content: space-between; gap: 1rem; }
+.suggest span { flex: none; color: var(--soft); }
 .suggest a:hover, .suggest a:focus { background: var(--raised); }
 
 /* หน้าแรก: เนื้อหาเลื่อนผ่านฉาก 3 มิติที่ตรึงไว้ */
@@ -149,6 +151,15 @@ main { padding-block: 2rem 7rem; }
 .group span { font: 400 1rem/1.5 var(--body); color: var(--soft); }
 .recent { margin-top: 6rem; display: grid; gap: 1.25rem; }
 
+.more-sites { margin-top: 6rem; display: grid; gap: 1.25rem; }
+.site-links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 2.5rem; }
+.site-links li { position: relative; border-top: 1px solid var(--line); padding-block: 1.4rem; transition: border-color 0.2s; }
+.site-links li:hover { border-color: var(--ink); }
+.site-links h3 a { color: var(--ink); text-decoration: none; }
+.site-links h3 a::after { content: ''; position: absolute; inset: 0; }
+.site-links li:hover a { text-decoration: underline; }
+.site-links p { color: var(--soft); }
+
 /* รายการบทเรียน */
 .lesson-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .lesson-list > li { position: relative; border-bottom: 1px solid var(--line); padding-block: 1.4rem; }
@@ -169,6 +180,9 @@ main { padding-block: 2rem 7rem; }
 .filters select:hover { border-color: var(--ink); }
 .result-line { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: baseline; }
 .link-button { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
+
+#others:not(:empty) { margin-top: 2rem; }
+#others .link-button { min-height: 2.75rem; margin-top: 0.5rem; }
 
 /* หน้าวิชา */
 .subject-head { padding-block: 2rem 3.5rem; }

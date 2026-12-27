@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import LessonList from '../../components/LessonList.astro';
-import { levels, subjects, type Level, type Subject } from '../../config';
+import SiteLinks from '../../components/SiteLinks.astro';
+import { levels, sites, subjects, type Level, type Subject } from '../../config';
 import { getLessons } from '../../lib/lessons';
 import { link } from '../../lib/link';
 
@@ -14,6 +15,7 @@ const lessons = (await getLessons()).filter((l) => l.subject.id === subject.id);
 const sections = (Object.keys(levels) as Level[])
   .map((level) => ({ level, lessons: lessons.filter((l) => l.level === level) }))
   .filter((s) => s.lessons.length);
+const related = sites.filter((s) => (s.subjects as readonly string[]).includes(subject.id));
 ---
 <Base title={subject.name} description={`บทเรียนวิชา${subject.name}`}>
   <header class="subject-head" data-tone={subject.color}>
@@ -27,4 +29,10 @@ const sections = (Object.keys(levels) as Level[])
     </section>
   ))}
   {!sections.length && <p>วิชานี้ยังไม่มีบทเรียน <a href={link('/browse/')}>ดูบทเรียนวิชาอื่น</a></p>}
+  {related.length > 0 && (
+    <section class="more-sites">
+      <h2>อ่านต่อในเว็บอื่นของเรา</h2>
+      <SiteLinks sites={related} />
+    </section>
+  )}
 </Base>

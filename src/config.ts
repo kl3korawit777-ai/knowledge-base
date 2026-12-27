@@ -42,6 +42,31 @@ export const groups = [
   },
 ] as const;
 
+/** เว็บอื่นที่เชื่อมไว้: ค้นรวมกันได้ และแสดงในหน้าวิชาที่ระบุ (วิธีอ่านข้อมูลอยู่ใน src/lib/sites.ts) */
+export const sites = [
+  {
+    id: 'microsearch',
+    name: 'Microsearch 2.0',
+    url: 'https://kl3korawit777-ai.github.io/microsearch2/',
+    description: 'สำรวจสิ่งมีชีวิต 6 กลุ่ม ตั้งแต่โดเมนจนถึงชนิด',
+    subjects: ['biology'],
+  },
+  {
+    id: 'picture',
+    name: 'The Picture',
+    url: 'https://kl3korawit777-ai.github.io/the-picture/',
+    description: 'บทความการแพทย์ เทคโนโลยีชีวภาพ และเทคโนโลยี',
+    subjects: ['biology', 'health', 'data'],
+  },
+  {
+    id: 'pharrex',
+    name: 'Pharrex',
+    url: 'https://kl3korawit777-ai.github.io/drug-info/',
+    description: 'ฐานข้อมูลยาเพื่อการศึกษา สรรพคุณ ผลข้างเคียง และปฏิกิริยาระหว่างยา',
+    subjects: ['pharmacology', 'health'],
+  },
+] as const;
+
 export const subjects = groups.flatMap((group) =>
   Object.entries(group.subjects).map(([id, name]) => ({ id, name, group: group.name, color: group.color })),
 );

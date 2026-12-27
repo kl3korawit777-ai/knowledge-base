@@ -1,0 +1,12 @@
+---
+import type { sites } from '../config';
+interface Props { sites: readonly (typeof sites)[number][] }
+---
+<ul class="site-links">
+  {Astro.props.sites.map((s) => (
+    <li>
+      <h3><a href={s.url}>{s.name}</a></h3>
+      <p>{s.description}</p>
+    </li>
+  ))}
+</ul>

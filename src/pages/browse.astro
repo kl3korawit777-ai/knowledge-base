@@ -42,10 +42,13 @@ const lessons = await getLessons();
       <button type="button" class="link-button" id="clear" hidden>ล้างตัวกรองทั้งหมด</button>
     </div>
     <LessonList lessons={lessons} />
+    <div id="others"></div>
   </div>
 </Base>
 <script>
   import { link } from '../lib/link';
+  import { sites } from '../config';
+  import { loadSites } from '../lib/sites';
   import { search, termsOf, normalize, type SearchDoc } from '../lib/search';
 
   const form = document.querySelector<HTMLFormElement>('#filters')!;
@@ -84,6 +87,44 @@ const lessons = await getLessons();
     }
   }
 
+  const others = document.querySelector<HTMLElement>('#others')!;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>, ...children: Node[]) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+
+  /** ผลจากเว็บอื่น แยกตามเว็บ เว็บละ 5 รายการแรก */
+  async function showOthers(query: string, current: number) {
+    if (!query) return others.replaceChildren();
+    const { docs, failed } = await loadSites();
+    if (current !== run) return;
+    const groups = sites.map((site) => {
+      const from = docs.filter((d) => d.site === site.id);
+      const hits = search(from, query).map((h) => from.find((d) => d.id === h.id)!);
+      if (!hits.length) return null;
+      const items = hits.map((d, i) =>
+        el('li', { hidden: i >= 5 }, el('h3', {}, el('a', { href: d.url, textContent: d.title })), el('p', { textContent: d.summary })),
+      );
+      const list = el('ul', { className: 'lesson-list' }, ...items);
+      const section = el('section', { className: 'level-block' }, el('h2', { textContent: `${site.name} (${hits.length})` }), list);
+      if (hits.length > 5) {
+        const more = el('button', { type: 'button', className: 'link-button', textContent: `แสดงอีก ${hits.length - 5} รายการ` });
+        more.addEventListener('click', () => {
+          for (const li of items) li.hidden = false;
+          more.remove();
+          items[5]!.querySelector<HTMLAnchorElement>('h3 a')!.focus();
+        });
+        section.append(more);
+      }
+      return section;
+    });
+    const found = groups.filter((g) => g !== null);
+    const note = failed.length ? [el('p', { className: 'soft', textContent: `โหลดข้อมูลจาก ${failed.join(', ')} ไม่ได้ในตอนนี้` })] : [];
+    others.replaceChildren(...found, ...note);
+    if (found.length && !list.querySelector(':scope > li:not([hidden])')) status.textContent = 'ไม่พบบทเรียนที่ตรงกัน แต่พบในเว็บอื่นของเราด้านล่าง';
+  }
+
   let run = 0;
   async function update() {
     const current = ++run;
@@ -117,6 +158,7 @@ const lessons = await getLessons();
     const filtered = names.some((n) => field(n).value);
     clear.hidden = !filtered;
     status.textContent = shown ? `${shown} บทเรียน` : 'ไม่พบบทเรียนที่ตรงกัน ลองใช้คำที่สั้นลงหรือล้างตัวกรอง';
+    showOthers(query, current);
   }
 
   function saveUrl() {
