@@ -1,0 +1,50 @@
+---
+import '@fontsource/bai-jamjuree/600.css';
+import '@fontsource/bai-jamjuree/700.css';
+import '@fontsource/sarabun/400.css';
+import '@fontsource/sarabun/600.css';
+import '../styles/global.css';
+import { site } from '../config';
+import { link } from '../lib/link';
+
+interface Props { title?: string; description?: string }
+const { title, description = site.description } = Astro.props;
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${site.name}` : site.name}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      let saved = null;
+      try { saved = localStorage.getItem('theme'); } catch {}
+      document.documentElement.dataset.theme =
+        saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+    <header class="site-head wrap">
+      <a class="name" href={link('/')}>{site.name}</a>
+      <a href={link('/browse/')} aria-current={path.startsWith(link('/browse')) ? 'page' : undefined}>บทเรียนทั้งหมด</a>
+      <button class="theme" type="button">โหมดมืด</button>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="site-foot wrap soft">{site.description}</footer>
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('.theme')!;
+      const root = document.documentElement;
+      const label = () => (button.textContent = root.dataset.theme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด');
+      label();
+      button.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+        label();
+      });
+    </script>
+  </body>
+</html>

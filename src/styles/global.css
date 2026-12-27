@@ -1,0 +1,233 @@
+/* กระดาษสีจากร้านถ่ายเอกสาร + หมึกปากกาลูกลื่น */
+:root {
+  color-scheme: light;
+  --desk: #e6ebf2;
+  --sheet: #ffffff;
+  --ink: #18213f;
+  --ink-soft: #52597a;
+  --pen: #2438a8;
+  --line: #c3cbdc;
+  --good: #17693a;
+  --bad: #b3261e;
+  --paper-pink: #f9bccd;
+  --paper-yellow: #f7df76;
+  --paper-green: #abdfb4;
+  --paper-blue: #a5d3f3;
+  --on-paper: #18213f;
+  --display: 'Bai Jamjuree', 'Leelawadee UI', sans-serif;
+  --body: 'Sarabun', 'Leelawadee UI', sans-serif;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --desk: #131a30;
+  --sheet: #1d2643;
+  --ink: #e9edf8;
+  --ink-soft: #aab4d2;
+  --pen: #a9bcff;
+  --line: #3a4569;
+  --good: #8fdca6;
+  --bad: #ffaaa2;
+}
+[data-paper='pink'] { --paper: var(--paper-pink); }
+[data-paper='yellow'] { --paper: var(--paper-yellow); }
+[data-paper='green'] { --paper: var(--paper-green); }
+[data-paper='blue'] { --paper: var(--paper-blue); }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 1.0625rem/1.75 var(--body);
+  overflow-wrap: break-word;
+}
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.4; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.85rem, 1.3rem + 2.4vw, 2.9rem); line-height: 1.3; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+p { margin: 0; }
+a { color: var(--pen); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+mark { background: var(--paper-yellow); color: var(--on-paper); }
+
+.wrap { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
+main { padding-block: 2rem 5rem; }
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--sheet); padding: 0.5rem 1rem; }
+.soft { color: var(--ink-soft); }
+.solid {
+  background: var(--pen);
+  color: var(--sheet);
+  border: 0;
+  border-radius: 4px;
+  padding: 0.55rem 1.2rem;
+  font-weight: 600;
+}
+.solid:hover { background: var(--ink); }
+
+.site-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; padding-block: 1.1rem; }
+.site-head .name { font: 700 1.3rem/1.4 var(--display); color: var(--ink); text-decoration: none; margin-right: auto; }
+.site-head a[aria-current] { color: var(--ink); font-weight: 600; }
+.theme { background: none; border: 1px solid var(--ink-soft); border-radius: 4px; padding: 0.2rem 0.75rem; }
+.theme:hover { background: var(--sheet); }
+.site-foot { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; }
+
+/* ช่องค้นหา */
+.search { display: flex; gap: 0.5rem; }
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: var(--sheet);
+  border: 2px solid var(--pen);
+  border-radius: 4px;
+  padding: 0.65rem 1rem;
+}
+.search input::placeholder { color: var(--ink-soft); opacity: 1; }
+
+/* หน้าแรก */
+.hero { display: grid; gap: 1.5rem; padding-block: 1.5rem 3rem; max-width: 44rem; }
+.hero .levels { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+
+/* แฟ้มวิชา: แถบชื่อเยื้องกันเหมือนแฟ้มในตู้เอกสาร */
+.folder { color: var(--on-paper); }
+.folder + .folder { margin-top: -2.75rem; }
+.folder h2 {
+  width: fit-content;
+  margin-left: calc(var(--i) * 21%);
+  background: var(--paper);
+  padding: 0.55rem 1.5rem 0.35rem;
+  border-radius: 10px 10px 0 0;
+  font-size: 1.25rem;
+}
+.folder ul {
+  list-style: none;
+  margin: 0;
+  padding: 1.1rem 1.5rem 3.6rem;
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.25rem 1rem;
+}
+.folder:first-of-type ul { border-top-right-radius: 10px; }
+.folder:last-of-type ul { border-radius: 0 0 10px 10px; padding-bottom: 1.5rem; }
+.folder a { color: inherit; font-weight: 600; display: block; padding-block: 0.25rem; }
+.folder li span { display: block; font-size: 0.95rem; line-height: 1.4; }
+.recent { margin-top: 4rem; display: grid; gap: 1rem; }
+
+/* รายการบทเรียน */
+.lesson-list { list-style: none; margin: 0; padding: 0; background: var(--sheet); border-radius: 4px; }
+.lesson-list > li { border-left: 10px solid var(--paper); padding: 1rem 1.5rem 1.1rem; }
+.lesson-list > li + li { border-top: 1px solid var(--line); }
+.lesson-list h3 a { color: var(--ink); text-decoration-color: var(--line); }
+.lesson-list h3 a:hover { color: var(--pen); text-decoration-color: currentColor; }
+.lesson-list p { max-width: 44rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 0 1.25rem; color: var(--ink-soft); font-size: 0.97rem; list-style: none; margin: 0; padding: 0; }
+.snippet { color: var(--ink-soft); }
+
+/* ค้นหาและกรอง */
+.browse { display: grid; gap: 1.5rem; }
+.filters { display: grid; gap: 1rem; }
+.filters .selects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.filters label { display: grid; gap: 0.15rem; }
+.filters select { background: var(--sheet); border: 1px solid var(--ink-soft); border-radius: 4px; padding: 0.5rem 0.65rem; width: 100%; }
+.result-line { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: baseline; }
+.link-button { background: none; border: 0; padding: 0; color: var(--pen); text-decoration: underline; text-underline-offset: 0.22em; }
+
+/* หน้าวิชา */
+.subject-head { background: var(--paper); color: var(--on-paper); padding: 1.75rem; border-radius: 10px; margin-bottom: 2.5rem; }
+.level-block + .level-block { margin-top: 2.5rem; }
+.level-block h2 { margin-bottom: 0.75rem; }
+
+/* หน้าบทเรียน */
+.lesson { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
+.lesson.no-toc { grid-template-columns: minmax(0, 1fr); }
+.toc { position: sticky; top: 1.5rem; margin-top: 3.5rem; font-size: 1rem; line-height: 1.5; max-height: calc(100vh - 3rem); overflow-y: auto; }
+.toc summary { font-weight: 600; cursor: pointer; }
+.toc ul { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.toc li a { display: block; padding: 0.3rem 0; }
+.toc .deep { padding-left: 1rem; }
+.sheet-tab {
+  display: block;
+  width: fit-content;
+  background: var(--paper);
+  color: var(--on-paper);
+  font: 600 1.05rem/1.5 var(--display);
+  padding: 0.45rem 1.25rem 0.3rem;
+  border-radius: 10px 10px 0 0;
+}
+.sheet { background: var(--sheet); border-top: 10px solid var(--paper); padding: clamp(1.25rem, 4vw, 3.25rem); }
+.sheet header { display: grid; gap: 0.75rem; margin-bottom: 2.5rem; max-width: 44rem; }
+.sheet .lead { font-size: 1.2rem; color: var(--ink-soft); }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+.pager a { background: var(--sheet); padding: 1rem 1.25rem; }
+.pager span { display: block; color: var(--ink-soft); }
+.pager .next { grid-column: 2; text-align: right; }
+
+.prose { max-width: 44rem; }
+.prose > * + * { margin-top: 1.15rem; }
+.prose > h2 { margin-top: 2.75rem; }
+.prose > h3 { margin-top: 2rem; }
+.prose > h2 + *, .prose > h3 + * { margin-top: 0.6rem; }
+.prose ul, .prose ol { padding-left: 1.5rem; margin-bottom: 0; }
+.prose li + li { margin-top: 0.35rem; }
+.prose img { max-width: 100%; height: auto; }
+.prose blockquote { margin-inline: 0; padding: 0.9rem 1.25rem; background: var(--desk); }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: 0.5rem 1.25rem 0.5rem 0; text-align: left; vertical-align: top; }
+.prose th { border-bottom: 2px solid var(--ink); }
+.prose code { font-family: Consolas, 'Cascadia Mono', Menlo, monospace; font-size: 0.92em; }
+.prose :not(pre) > code { background: var(--desk); padding: 0.1em 0.35em; border-radius: 3px; }
+.prose pre { padding: 1rem 1.25rem; overflow-x: auto; line-height: 1.6; border: 1px solid var(--line); border-radius: 4px; }
+[data-theme='dark'] .astro-code, [data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.35rem; }
+
+.prose figure { margin-inline: 0; }
+.video-play { position: relative; display: block; aspect-ratio: 16 / 9; background: #000; }
+.video-play img { width: 100%; height: 100%; object-fit: cover; opacity: 0.75; }
+.video-play span {
+  position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content;
+  background: var(--paper-yellow); color: var(--on-paper); font: 700 1.1rem/1.4 var(--display); padding: 0.6rem 1.5rem; border-radius: 4px;
+}
+.video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+.video figcaption { color: var(--ink-soft); margin-top: 0.4rem; }
+.pdf { border: 1px solid var(--line); }
+.pdf figcaption { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; justify-content: space-between; padding: 0.75rem 1rem; }
+.pdf-actions { display: flex; gap: 1.25rem; }
+.pdf iframe { display: block; width: 100%; height: 30rem; border: 0; border-top: 1px solid var(--line); }
+
+.quiz { border: 1px solid var(--line); border-radius: 4px; padding: 1.25rem; }
+.quiz fieldset { border: 0; padding: 0; margin: 0 0 1rem; min-width: 0; }
+.quiz legend { font-weight: 600; padding: 0; margin-bottom: 0.5rem; }
+.quiz label { display: flex; gap: 0.75rem; align-items: baseline; padding: 0.4rem 0.6rem; border-radius: 4px; cursor: pointer; }
+.quiz label:hover { background: var(--desk); }
+.quiz input { accent-color: var(--pen); flex: none; width: 1.05rem; height: 1.05rem; transform: translateY(0.15rem); }
+.quiz button { background: var(--pen); color: var(--sheet); border: 0; border-radius: 4px; padding: 0.45rem 1.1rem; font-weight: 600; }
+.quiz button:hover { background: var(--ink); }
+.quiz-result:not(:empty) { margin-top: 0.9rem; font-weight: 600; }
+.quiz[data-state='good'] .quiz-result { color: var(--good); }
+.quiz[data-state='bad'] .quiz-result { color: var(--bad); }
+
+@media (max-width: 60rem) {
+  .lesson { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; margin: 0 0 1.5rem; max-height: none; }
+}
+@media (max-width: 46rem) {
+  .wrap { width: min(100% - 2rem, 68rem); }
+  .folder ul { grid-template-columns: 1fr 1fr; padding-inline: 1.1rem; }
+  .folder h2 { margin-left: calc(var(--i) * 9%); padding-inline: 1.1rem; font-size: 1.1rem; }
+  .filters .selects { grid-template-columns: 1fr; gap: 0.6rem; }
+}
+/* เบราว์เซอร์มือถือส่วนใหญ่แสดง PDF ในหน้าไม่ได้ จึงเหลือปุ่มเปิดและดาวน์โหลด */
+@media (max-width: 46rem), (pointer: coarse) { .pdf iframe { display: none; } }
+@media print {
+  .site-head, .site-foot, .toc, .pager, .video, .pdf iframe, .quiz button { display: none; }
+  .lesson { display: block; }
+}

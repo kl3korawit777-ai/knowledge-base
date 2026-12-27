@@ -1,0 +1,86 @@
+---
+import 'katex/dist/katex.min.css';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { levels } from '../../config';
+import { formatDate, getLessons, type Lesson } from '../../lib/lessons';
+import { link } from '../../lib/link';
+
+export async function getStaticPaths() {
+  const lessons = await getLessons();
+  return lessons.map((lesson, i) => {
+    const near = (l?: Lesson) => (l && l.subject.id === lesson.subject.id && l.level === lesson.level ? l : undefined);
+    return { params: { slug: lesson.id }, props: { lesson, prev: near(lessons[i - 1]), next: near(lessons[i + 1]) } };
+  });
+}
+interface Props { lesson: Lesson; prev?: Lesson; next?: Lesson }
+const { lesson, prev, next } = Astro.props;
+const { Content, headings } = await render(lesson.entry);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+<Base title={lesson.title} description={lesson.summary}>
+  <div class:list={['lesson', { 'no-toc': toc.length < 2 }]}>
+    {toc.length >= 2 && (
+      <nav class="toc" aria-label="สารบัญ">
+        <details open>
+          <summary>ในบทนี้</summary>
+          <ul>{toc.map((h) => <li class:list={{ deep: h.depth === 3 }}><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </details>
+      </nav>
+    )}
+    <div data-paper={lesson.subject.color}>
+      <a class="sheet-tab" href={link(`/subjects/${lesson.subject.id}/`)}>{lesson.subject.name}</a>
+      <article class="sheet">
+        <header>
+          <h1>{lesson.title}</h1>
+          <p class="lead">{lesson.summary}</p>
+          <ul class="facts">
+            <li>{levels[lesson.level]}</li>
+            <li>ปรับปรุง {formatDate(lesson.updated)}</li>
+            {lesson.tags.map((t) => <li><a href={link(`/browse/?q=${encodeURIComponent(t)}`)}>{t}</a></li>)}
+          </ul>
+        </header>
+        <div class="prose"><Content /></div>
+      </article>
+      {(prev || next) && (
+        <nav class="pager" aria-label="บทเรียนอื่นในวิชานี้">
+          {prev && <a href={prev.url}><span>บทก่อนหน้า</span>{prev.title}</a>}
+          {next && <a class="next" href={next.url}><span>บทถัดไป</span>{next.title}</a>}
+        </nav>
+      )}
+    </div>
+  </div>
+</Base>
+<script>
+  if (matchMedia('(max-width: 60rem)').matches) document.querySelector('.toc details')?.removeAttribute('open');
+
+  for (const play of document.querySelectorAll<HTMLAnchorElement>('.video-play'))
+    play.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${play.dataset.video}?autoplay=1`;
+      frame.title = play.dataset.title!;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      play.replaceWith(frame);
+      frame.focus();
+    });
+
+  for (const quiz of document.querySelectorAll<HTMLFormElement>('.quiz')) {
+    const result = quiz.querySelector<HTMLElement>('.quiz-result')!;
+    const explain = quiz.querySelector<HTMLElement>('.quiz-explain')!;
+    quiz.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const good = quiz.querySelector<HTMLInputElement>('input:checked')?.value === quiz.dataset.answer;
+      quiz.dataset.state = good ? 'good' : 'bad';
+      result.textContent = good ? 'ถูกต้อง' : 'ยังไม่ถูก ลองเลือกข้ออื่นแล้วตรวจอีกครั้ง';
+      explain.hidden = !good || !explain.textContent;
+    });
+    quiz.addEventListener('change', () => {
+      delete quiz.dataset.state;
+      result.textContent = '';
+      explain.hidden = true;
+    });
+  }
+</script>

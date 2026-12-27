@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import LessonList from '../components/LessonList.astro';
+import { groups, levels } from '../config';
+import { getLessons } from '../lib/lessons';
+import { link } from '../lib/link';
+
+const lessons = await getLessons();
+const count = (id: string) => lessons.filter((l) => l.subject.id === id).length;
+const recent = [...lessons].sort((a, b) => b.updated.getTime() - a.updated.getTime()).slice(0, 5);
+---
+<Base>
+  <section class="hero">
+    <h1>วันนี้จะทบทวนเรื่องอะไร</h1>
+    <form class="search" action={link('/browse/')} role="search">
+      <input type="search" name="q" aria-label="ค้นหาบทเรียน" placeholder="เช่น อนุพันธ์ เอนไซม์ if clause" />
+      <button class="solid">ค้นหา</button>
+    </form>
+    <p class="levels">
+      {Object.entries(levels).map(([id, name]) => <a href={link(`/browse/?level=${id}`)}>ดูบทเรียนระดับ {name}</a>)}
+    </p>
+  </section>
+
+  <div>
+    {groups.map((group, i) => (
+      <section class="folder" data-paper={group.color} style={`--i:${i}`}>
+        <h2>{group.name}</h2>
+        <ul>
+          {Object.entries(group.subjects).map(([id, name]) => (
+            <li>
+              <a href={link(`/subjects/${id}/`)}>{name}</a>
+              <span>{count(id) ? `${count(id)} บทเรียน` : 'ยังไม่มีบทเรียน'}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <section class="recent">
+    <h2>อัปเดตล่าสุด</h2>
+    <LessonList lessons={recent} />
+    <p><a href={link('/browse/')}>ดูบทเรียนทั้งหมด</a></p>
+  </section>
+</Base>

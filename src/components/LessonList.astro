@@ -1,0 +1,19 @@
+---
+import { kinds, levels } from '../config';
+import type { Lesson } from '../lib/lessons';
+interface Props { lessons: Lesson[] }
+---
+<ul class="lesson-list">
+  {Astro.props.lessons.map((l) => (
+    <li data-paper={l.subject.color} data-id={l.id} data-level={l.level} data-subject={l.subject.id} data-kinds={l.kinds.join(' ')}>
+      <h3><a href={l.url}>{l.title}</a></h3>
+      <p>{l.summary}</p>
+      <p class="snippet" hidden></p>
+      <ul class="facts">
+        <li>{l.subject.name}</li>
+        <li>{levels[l.level]}</li>
+        {l.kinds.map((k) => <li>{kinds[k]}</li>)}
+      </ul>
+    </li>
+  ))}
+</ul>

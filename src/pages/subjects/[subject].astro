@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import LessonList from '../../components/LessonList.astro';
+import { levels, subjects, type Level, type Subject } from '../../config';
+import { getLessons } from '../../lib/lessons';
+import { link } from '../../lib/link';
+
+export function getStaticPaths() {
+  return subjects.map((subject) => ({ params: { subject: subject.id }, props: { subject } }));
+}
+interface Props { subject: Subject }
+const { subject } = Astro.props;
+const lessons = (await getLessons()).filter((l) => l.subject.id === subject.id);
+const sections = (Object.keys(levels) as Level[])
+  .map((level) => ({ level, lessons: lessons.filter((l) => l.level === level) }))
+  .filter((s) => s.lessons.length);
+---
+<Base title={subject.name} description={`บทเรียนวิชา${subject.name}`}>
+  <header class="subject-head" data-paper={subject.color}>
+    <h1>{subject.name}</h1>
+    <p>{subject.group}</p>
+  </header>
+  {sections.map((s) => (
+    <section class="level-block">
+      <h2>{levels[s.level]}</h2>
+      <LessonList lessons={s.lessons} />
+    </section>
+  ))}
+  {!sections.length && <p>วิชานี้ยังไม่มีบทเรียน <a href={link('/browse/')}>ดูบทเรียนวิชาอื่น</a></p>}
+</Base>

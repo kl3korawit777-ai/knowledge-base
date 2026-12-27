@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import LessonList from '../components/LessonList.astro';
+import { groups, kinds, levels } from '../config';
+import { getLessons } from '../lib/lessons';
+const lessons = await getLessons();
+---
+<Base title="บทเรียนทั้งหมด">
+  <div class="browse">
+    <h1>บทเรียนทั้งหมด</h1>
+    <form class="filters" id="filters" role="search">
+      <div class="search">
+        <input type="search" name="q" aria-label="ค้นหาบทเรียน" placeholder="ค้นหาจากชื่อเรื่อง แท็ก หรือเนื้อหา" />
+      </div>
+      <div class="selects">
+        <label>ระดับ
+          <select name="level">
+            <option value="">ทุกระดับ</option>
+            {Object.entries(levels).map(([id, name]) => <option value={id}>{name}</option>)}
+          </select>
+        </label>
+        <label>วิชา
+          <select name="subject">
+            <option value="">ทุกวิชา</option>
+            {groups.map((g) => (
+              <optgroup label={g.name}>
+                {Object.entries(g.subjects).map(([id, name]) => <option value={id}>{name}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label>ชนิดเนื้อหา
+          <select name="kind">
+            <option value="">ทุกชนิด</option>
+            {Object.entries(kinds).map(([id, name]) => <option value={id}>{name}</option>)}
+          </select>
+        </label>
+      </div>
+    </form>
+    <div class="result-line">
+      <p id="status" role="status">{lessons.length} บทเรียน</p>
+      <button type="button" class="link-button" id="clear" hidden>ล้างตัวกรองทั้งหมด</button>
+    </div>
+    <LessonList lessons={lessons} />
+  </div>
+</Base>
+<script>
+  import { link } from '../lib/link';
+  import { search, termsOf, normalize, type SearchDoc } from '../lib/search';
+
+  const form = document.querySelector<HTMLFormElement>('#filters')!;
+  const status = document.querySelector('#status')!;
+  const clear = document.querySelector<HTMLButtonElement>('#clear')!;
+  const list = document.querySelector('.lesson-list')!;
+  const rows = [...list.children] as HTMLElement[];
+  const names = ['q', 'level', 'subject', 'kind'] as const;
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+
+  let docs: Promise<SearchDoc[]> | undefined;
+  function loadDocs() {
+    docs ??= fetch(link('/search.json')).then((r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    });
+    docs.catch(() => (docs = undefined));
+    return docs;
+  }
+
+  function showSnippet(row: HTMLElement, text: string, terms: string[]) {
+    const p = row.querySelector<HTMLElement>('.snippet')!;
+    p.hidden = !text;
+    p.replaceChildren();
+    const lower = normalize(text);
+    for (let at = 0; at < text.length; ) {
+      const next = terms
+        .map((t) => ({ start: lower.indexOf(t, at), length: t.length }))
+        .filter((m) => m.start >= 0)
+        .sort((a, b) => a.start - b.start || b.length - a.length)[0];
+      if (!next) { p.append(text.slice(at)); break; }
+      const mark = document.createElement('mark');
+      mark.textContent = text.slice(next.start, next.start + next.length);
+      p.append(text.slice(at, next.start), mark);
+      at = next.start + next.length;
+    }
+  }
+
+  let run = 0;
+  async function update() {
+    const current = ++run;
+    const query = field('q').value.trim();
+    let found: Map<string, { rank: number; snippet: string }> | null = null;
+    if (query) {
+      try {
+        found = new Map(search(await loadDocs(), query).map((h, rank) => [h.id, { rank, snippet: h.snippet }]));
+      } catch {
+        if (current === run) status.textContent = 'โหลดข้อมูลค้นหาไม่ได้ ตรวจอินเทอร์เน็ตแล้วพิมพ์ใหม่อีกครั้ง';
+        return;
+      }
+      if (current !== run) return;
+    }
+    const [level, subject, kind] = [field('level').value, field('subject').value, field('kind').value];
+    let shown = 0;
+    for (const row of rows) {
+      const d = row.dataset;
+      const hit = found?.get(d.id!);
+      const ok =
+        (!found || !!hit) && (!level || d.level === level) && (!subject || d.subject === subject) &&
+        (!kind || d.kinds!.split(' ').includes(kind));
+      row.hidden = !ok;
+      if (ok) shown++;
+      showSnippet(row, hit?.snippet ?? '', termsOf(query));
+    }
+    const order = found
+      ? [...rows].sort((a, b) => (found.get(a.dataset.id!)?.rank ?? 1e9) - (found.get(b.dataset.id!)?.rank ?? 1e9))
+      : rows;
+    list.append(...order);
+    const filtered = names.some((n) => field(n).value);
+    clear.hidden = !filtered;
+    status.textContent = shown ? `${shown} บทเรียน` : 'ไม่พบบทเรียนที่ตรงกัน ลองใช้คำที่สั้นลงหรือล้างตัวกรอง';
+  }
+
+  function saveUrl() {
+    const params = new URLSearchParams();
+    for (const n of names) if (field(n).value.trim()) params.set(n, field(n).value.trim());
+    history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
+  }
+
+  const params = new URLSearchParams(location.search);
+  for (const n of names) {
+    field(n).value = params.get(n) ?? '';
+    const el = field(n);
+    if (el instanceof HTMLSelectElement && el.selectedIndex === -1) el.value = '';
+  }
+  form.addEventListener('input', () => { saveUrl(); update(); });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  clear.addEventListener('click', () => {
+    for (const n of names) field(n).value = '';
+    saveUrl();
+    update();
+    field('q').focus();
+  });
+  update();
+</script>

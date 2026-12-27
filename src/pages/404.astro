@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { link } from '../lib/link';
+---
+<Base title="ไม่พบหน้านี้">
+  <section class="hero">
+    <h1>ไม่พบหน้านี้</h1>
+    <p>ลิงก์อาจเปลี่ยนหรือบทเรียนถูกย้าย ลองค้นหาจากชื่อเรื่อง</p>
+    <form class="search" action={link('/browse/')} role="search">
+      <input type="search" name="q" aria-label="ค้นหาบทเรียน" />
+      <button class="solid">ค้นหา</button>
+    </form>
+  </section>
+</Base>
